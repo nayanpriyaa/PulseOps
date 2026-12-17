@@ -1,8 +1,8 @@
 const metrics = [
   { key: 'total', label: 'Total services', description: 'Registered in workspace', tone: 'neutral' },
-  { key: 'up', label: 'Operational', description: 'Saved status: up', tone: 'green' },
-  { key: 'down', label: 'Down', description: 'Saved status: down', tone: 'red' },
-  { key: 'unknown', label: 'Unknown', description: 'Not checked yet', tone: 'amber' },
+  { key: 'up', label: 'Operational', description: 'Most recent checks succeeded', tone: 'green' },
+  { key: 'down', label: 'Down', description: 'Most recent checks failed', tone: 'red' },
+  { key: 'unknown', label: 'Unknown', description: 'No completed check recorded', tone: 'amber' },
 ]
 
 function SummaryCards({ counts, isLoading }) {

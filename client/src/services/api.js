@@ -13,7 +13,9 @@ async function request(path, options = {}) {
       },
     })
   } catch {
-    throw new Error('Unable to reach the PulseOps API at ' + apiBaseUrl + '. Check that the backend is running.')
+    const error = new Error('Unable to reach the PulseOps API at ' + apiBaseUrl + '. Check that the backend is running.')
+    error.kind = 'network'
+    throw error
   }
 
   let payload
@@ -25,6 +27,7 @@ async function request(path, options = {}) {
 
   if (!response.ok || payload.success === false) {
     const error = new Error(payload.error?.message || 'Request failed (' + response.status + ').')
+    error.kind = 'http'
     error.status = response.status
     error.details = payload.error?.details || []
     throw error
@@ -36,6 +39,14 @@ async function request(path, options = {}) {
 export async function getServices() {
   const data = await request('/api/services')
   return Array.isArray(data?.services) ? data.services : []
+}
+
+export async function getServiceHistory(serviceId, { limit = 20 } = {}) {
+  const query = new URLSearchParams({ limit: String(limit) })
+  const data = await request(
+    '/api/services/' + encodeURIComponent(serviceId) + '/history?' + query.toString(),
+  )
+  return Array.isArray(data?.checks) ? data.checks : []
 }
 
 export async function createService(service) {

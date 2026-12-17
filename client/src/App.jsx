@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createService, deleteService, getServices } from './services/api.js'
+import { createService, deleteService, getServices, getServiceHistory } from './services/api.js'
 import ServiceForm from './components/ServiceForm.jsx'
+import ServiceHistoryPanel from './components/ServiceHistoryPanel.jsx'
 import ServiceTable from './components/ServiceTable.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
 import './App.css'
@@ -12,6 +13,8 @@ function App() {
   const [loadError, setLoadError] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [deletingId, setDeletingId] = useState('')
+  const [selectedServiceId, setSelectedServiceId] = useState('')
+  const selectedService = services.find((service) => service._id === selectedServiceId)
 
   const loadServices = useCallback(async ({ showLoading = false } = {}) => {
     if (showLoading) setIsLoading(true)
@@ -68,6 +71,7 @@ function App() {
     setLoadError('')
     try {
       await deleteService(service._id)
+      if (selectedServiceId === service._id) setSelectedServiceId('')
       await loadServices()
     } catch (error) {
       setLoadError(error.message || 'Could not delete this service.')
@@ -88,13 +92,13 @@ function App() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
           <span>Services</span><span className="nav-count">{counts.total}</span>
         </a>
-        <div className="sidebar-bottom"><span className="connection-indicator" aria-hidden="true" />Registry connected</div>
+        <div className="sidebar-bottom">Service health</div>
       </aside>
 
       <main className="main-content" id="overview">
         <header className="topbar">
           <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Services</strong></div>
-          <div className="topbar-meta"><span className="environment-dot" />Local environment</div>
+          <div className="topbar-meta">Live service status</div>
         </header>
 
         <div className="page-content">
@@ -135,12 +139,22 @@ function App() {
               onDelete={handleDelete}
               onAdd={() => setIsFormOpen(true)}
               onRetry={() => loadServices({ showLoading: true })}
+              onViewHistory={(service) => setSelectedServiceId((current) => current === service._id ? '' : service._id)}
+              selectedServiceId={selectedServiceId}
             />
+            {selectedService && (
+              <ServiceHistoryPanel
+                key={selectedService._id}
+                service={selectedService}
+                getHistory={getServiceHistory}
+                onClose={() => setSelectedServiceId('')}
+              />
+            )}
           </section>
 
           <footer className="page-footer">
             <span>PulseOps Service Registry</span>
-            <span>Statuses reflect saved service data. Monitoring is not active.</span>
+            <span>Status and history reflect recorded backend checks.</span>
           </footer>
         </div>
       </main>
