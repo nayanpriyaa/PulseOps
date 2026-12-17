@@ -53,11 +53,6 @@ The history panel displays recorded health-check results, including timestamps, 
 - Enforce request timeouts and response-size limits.
 - Avoid storing monitored service response bodies.
 
-## Screenshot
-
-![PulseOps Dashboard](docs/screenshots/dashboard.png)
-
-![PulseOps Service History](docs/screenshots/service-history.png)
 
 ## Technology Stack
 
