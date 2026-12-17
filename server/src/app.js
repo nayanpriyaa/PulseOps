@@ -2,6 +2,7 @@
 import express from "express";
 import cors from "cors";
 import serviceRoutes from "./routes/serviceRoutes.js";
+import healthCheckRoutes from "./routes/healthCheckRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
@@ -26,6 +27,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/services", serviceRoutes);
+app.use("/api/services", healthCheckRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
